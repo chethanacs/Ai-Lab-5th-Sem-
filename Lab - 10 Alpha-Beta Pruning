@@ -1,0 +1,60 @@
+
+# WEEK-10: Alpha-Beta Pruning
+
+def alpha_beta(depth, node, is_max, values, alpha, beta):
+
+    if depth == 3:
+        print("Visited Leaf:", values[node])
+        return values[node]
+
+    if is_max:
+        best = float('-inf')
+
+        for i in range(2):
+            val = alpha_beta(
+                depth + 1, node * 2 + i,
+                False, values, alpha, beta
+            )
+
+            best = max(best, val)
+            alpha = max(alpha, best)
+
+            if alpha >= beta:
+                print("Pruned subtree at node", node)
+                break
+
+        return best
+
+    else:
+        best = float('inf')
+
+        for i in range(2):
+            val = alpha_beta(
+                depth + 1, node * 2 + i,
+                True, values, alpha, beta
+            )
+
+            best = min(best, val)
+            beta = min(beta, best)
+
+            if beta <= alpha:
+                print("Pruned subtree at node", node)
+                break
+
+        return best
+
+
+# Take 8 leaf values as input
+values = list(map(int, input(
+    "Enter 8 leaf node values: "
+).split()))
+
+if len(values) != 8:
+    print("Please enter exactly 8 values.")
+else:
+    result = alpha_beta(
+        0, 0, True, values,
+        float('-inf'), float('inf')
+    )
+
+    print("\nFinal MAX value:", result)
