@@ -1,0 +1,36 @@
+# WEEK-8: Forward Chaining
+
+facts = input("Enter initial facts: ").split()
+
+n = int(input("Enter number of rules: "))
+
+rules = []
+
+for i in range(n):
+    conditions = input("Enter conditions: ").split()
+    conclusion = input("Enter conclusion: ")
+    rules.append((conditions, conclusion))
+
+query = input("Enter query: ")
+
+print("\nInitial Facts:", facts)
+
+while True:
+    new_fact = False
+
+    for conditions, conclusion in rules:
+        if all(x in facts for x in conditions):
+            if conclusion not in facts:
+                facts.append(conclusion)
+                print("New Fact:", conclusion)
+                new_fact = True
+
+    if not new_fact:
+        break
+
+print("\nFinal Knowledge Base:", facts)
+
+if query in facts:
+    print("Query Proved")
+else:
+    print("Query Not Proved")
