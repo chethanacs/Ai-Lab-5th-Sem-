@@ -1,0 +1,100 @@
+
+# WEEK-9: Resolution in First Order Logic
+
+def unify(x, y, subst):
+    if x == y:
+        return subst
+
+    if x[0].islower() and x not in ["a", "an"]:
+        subst[x] = y
+        return subst
+
+    if y[0].islower() and y not in ["a", "an"]:
+        subst[y] = x
+        return subst
+
+    return None
+
+
+def resolve(c1, c2):
+    for l1 in c1:
+        for l2 in c2:
+            if l1[0] != l2[0] and l1[1] == l2[1]:
+                if len(l1[2]) != len(l2[2]):
+                    continue
+
+                subst = {}
+                valid = True
+
+                for a, b in zip(l1[2], l2[2]):
+                    result = unify(a, b, subst)
+                    if result is None:
+                        valid = False
+                        break
+
+                if valid:
+                    new_clause = [
+                        (neg, pred,
+                         tuple(subst.get(arg, arg) for arg in args))
+                        for neg, pred, args in c1 + c2
+                        if (neg, pred, args) != l1
+                        and (neg, pred, args) != l2
+                    ]
+
+                    return new_clause
+
+    return None
+
+
+# Knowledge Base in CNF
+# (negation, predicate, arguments)
+
+kb = [
+    [(False, "Human", ("Socrates",))],
+    [(True, "Human", ("x",)),
+     (False, "Mortal", ("x",))]
+]
+
+# Query: Mortal(Socrates)
+# Add negation of query
+
+query = [(True, "Mortal", ("Socrates",))]
+kb.append(query)
+
+print("Initial Knowledge Base:")
+for clause in kb:
+    print(clause)
+
+print("\nApplying Resolution:")
+
+found = False
+
+while True:
+    new_clauses = []
+
+    for i in range(len(kb)):
+        for j in range(i + 1, len(kb)):
+            result = resolve(kb[i], kb[j])
+
+            if result is not None:
+                if len(result) == 0:
+                    print("Empty Clause Found: {}")
+                    found = True
+                    break
+
+                if result not in kb and result not in new_clauses:
+                    new_clauses.append(result)
+
+        if found:
+            break
+
+    if found or not new_clauses:
+        break
+
+    kb.extend(new_clauses)
+    print("New Clauses:", new_clauses)
+
+if found:
+    print("\nQuery Proved!")
+else:
+    print("\nQuery Not Proved!")
